@@ -45,8 +45,14 @@
         {{ $slot }}
     </main>
 
-    <footer class="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        Republic of the Philippines &bull; Nationwide Election Candidate Management System
+    <footer class="py-5 px-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>Republic of the Philippines &bull; Nationwide Election Candidate Management System</span>
+            <span aria-hidden="true">&bull;</span>
+            <a href="{{ route('privacy-policy') }}" class="font-medium text-civic-700 hover:text-civic-900 hover:underline">
+                Privacy Policy
+            </a>
+        </div>
     </footer>
 </body>
 </html>

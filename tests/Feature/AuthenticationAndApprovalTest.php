@@ -3,6 +3,15 @@
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+function fakeRegistrationPng(string $name = 'encoder.png'): UploadedFile
+{
+    $oneByOnePng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
+    return UploadedFile::fake()->createWithContent($name, $oneByOnePng);
+}
 
 test('public registration creates a pending regular user even if role or status is tampered', function () {
     $response = $this->post(route('register.store'), [
@@ -27,6 +36,56 @@ test('public registration creates a pending regular user even if role or status 
         'subject_type' => User::class,
         'subject_id' => $user->id,
     ]);
+});
+
+test('public registration stores an uploaded encoder photo', function () {
+    Storage::fake('local');
+
+    $this->post(route('register.store'), [
+        'name' => 'Liza Santos',
+        'email' => 'liza.santos@example.ph',
+        'password' => 'SecurePass123!',
+        'password_confirmation' => 'SecurePass123!',
+        'photo' => fakeRegistrationPng(),
+    ])
+        ->assertRedirect(route('login'));
+
+    $user = User::query()->where('email', 'liza.santos@example.ph')->firstOrFail();
+
+    expect($user->photo)->toStartWith('users/');
+    Storage::disk('local')->assertExists($user->photo);
+});
+
+test('public registration rejects a non-image photo', function () {
+    Storage::fake('local');
+
+    $this->from(route('register'))
+        ->post(route('register.store'), [
+            'name' => 'Marco Dela Cruz',
+            'email' => 'marco.delacruz@example.ph',
+            'password' => 'SecurePass123!',
+            'password_confirmation' => 'SecurePass123!',
+            'photo' => UploadedFile::fake()->create('encoder.txt', 10, 'text/plain'),
+        ])
+        ->assertRedirect(route('register'))
+        ->assertSessionHasErrors('photo');
+
+    expect(User::query()->where('email', 'marco.delacruz@example.ph')->exists())->toBeFalse();
+    Storage::disk('local')->assertDirectoryEmpty('users');
+});
+
+test('encoder registration page exposes upload and camera controls', function () {
+    $this->get(route('register'))
+        ->assertOk()
+        ->assertSee('data-photo-input', false)
+        ->assertSee('data-camera-open', false)
+        ->assertSee('data-camera-capture', false)
+        ->assertSee('data-camera-facing-mode="user"', false)
+        ->assertSee('Republic Act No. 10173')
+        ->assertSee(route('privacy-policy'), false)
+        ->assertSee('lg:grid-cols-5', false)
+        ->assertSee('lg:col-span-2', false)
+        ->assertSee('lg:border-l', false);
 });
 
 test('pending, rejected, and inactive users cannot log in', function (UserStatus $status, ?string $reason) {

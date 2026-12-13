@@ -20,7 +20,10 @@ class RegisteredUserController extends Controller
 
     public function store(RegisterRequest $request, AuthService $authService): RedirectResponse
     {
-        $authService->register($request->safe()->only(['name', 'email', 'password']));
+        $authService->register(
+            $request->safe()->only(['name', 'email', 'password']),
+            $request->file('photo'),
+        );
 
         return redirect()
             ->route('login')

@@ -28,6 +28,12 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+Route::get('/privacy-policy', function () {
+    return view('privacy-policy', [
+        'siteName' => Setting::getValue('site_name', 'Nationwide Philippine Election Candidate Management System'),
+    ]);
+})->name('privacy-policy');
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])

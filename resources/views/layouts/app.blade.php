@@ -220,6 +220,14 @@
                 <x-flash-messages />
                 {{ $slot }}
             </main>
+
+            <footer class="px-4 py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+                <span>Republic of the Philippines &bull; Election Management System</span>
+                <span aria-hidden="true">&bull;</span>
+                <a href="{{ route('privacy-policy') }}" class="font-medium text-civic-700 hover:text-civic-900 hover:underline">
+                    Privacy Policy
+                </a>
+            </footer>
         </div>
     </div>
 </body>

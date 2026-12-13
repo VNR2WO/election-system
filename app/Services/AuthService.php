@@ -21,28 +21,47 @@ class AuthService
      *
      * @param  array{name: string, email: string, password: string}  $validated
      */
-    public function register(array $validated): User
+    public function register(array $validated, ?UploadedFile $photo = null): User
     {
-        return DB::transaction(function () use ($validated): User {
-            $user = new User;
-            $user->fill([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-            ]);
-            $user->role = UserRole::User;
-            $user->status = UserStatus::Pending;
-            $user->save();
+        $photoPath = null;
 
-            $this->activityLogger->log(
-                'user.registered',
-                "New user registration submitted by {$user->name} ({$user->email}).",
-                $user,
-                $user,
-            );
+        if ($photo !== null) {
+            $photoPath = $photo->store('users', 'local');
 
-            return $user;
-        });
+            if ($photoPath === false) {
+                throw new RuntimeException('Unable to store the profile photo.');
+            }
+        }
+
+        try {
+            return DB::transaction(function () use ($validated, $photoPath): User {
+                $user = new User;
+                $user->fill([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                ]);
+                $user->role = UserRole::User;
+                $user->status = UserStatus::Pending;
+                $user->photo = $photoPath;
+                $user->save();
+
+                $this->activityLogger->log(
+                    'user.registered',
+                    "New user registration submitted by {$user->name} ({$user->email}).",
+                    $user,
+                    $user,
+                );
+
+                return $user;
+            });
+        } catch (Throwable $exception) {
+            if ($photoPath !== null) {
+                Storage::disk('local')->delete($photoPath);
+            }
+
+            throw $exception;
+        }
     }
 
     public function approveUser(User $user, User $admin): User
