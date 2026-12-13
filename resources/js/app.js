@@ -7,7 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initGeographyDropdowns();
     initDynamicRepeaters();
     initPhotoPreview();
-    initCandidateCamera();
+    initCameraCapture();
+    initProfileUploadLoading();
     initPositionHints();
 });
 
@@ -438,7 +439,7 @@ function initPhotoPreview() {
     });
 }
 
-function initCandidateCamera() {
+function initCameraCapture() {
     const input = document.querySelector('[data-photo-input]');
     const openButton = document.querySelector('[data-camera-open]');
     const cameraContainer = document.querySelector('[data-camera-container]');
@@ -480,8 +481,9 @@ function initCandidateCamera() {
         openButton.disabled = true;
 
         try {
+            const facingMode = openButton.dataset.cameraFacingMode || 'environment';
             stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: 'environment' } },
+                video: { facingMode: { ideal: facingMode } },
                 audio: false,
             });
             video.srcObject = stream;
@@ -547,7 +549,8 @@ function initCandidateCamera() {
                 return;
             }
 
-            const file = new File([photoBlob], 'candidate-photo.jpg', { type: 'image/jpeg' });
+            const fileName = openButton.dataset.cameraFilename || 'candidate-photo.jpg';
+            const file = new File([photoBlob], fileName, { type: 'image/jpeg' });
             const transfer = new DataTransfer();
             transfer.items.add(file);
             input.files = transfer.files;
@@ -571,6 +574,32 @@ function initCandidateCamera() {
     });
 
     window.addEventListener('pagehide', stopCamera, { once: true });
+}
+
+function initProfileUploadLoading() {
+    const form = document.querySelector('[data-profile-form]');
+    const input = form?.querySelector('[data-photo-input]');
+    const overlay = document.querySelector('[data-profile-upload-loading]');
+    const submitButton = form?.querySelector('[data-profile-upload-submit]');
+
+    if (!form || !input || !overlay || !submitButton) {
+        return;
+    }
+
+    form.addEventListener('submit', (event) => {
+        if (!input.files?.length) {
+            return;
+        }
+
+        event.preventDefault();
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        overlay.setAttribute('aria-hidden', 'false');
+        submitButton.disabled = true;
+        submitButton.classList.add('opacity-70', 'cursor-wait');
+
+        window.setTimeout(() => form.submit(), 150);
+    });
 }
 
 function initPositionHints() {

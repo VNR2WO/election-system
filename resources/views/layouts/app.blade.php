@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Dashboard' }} &mdash; PH Election CMS</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/election-system-logo.png') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -13,25 +14,66 @@
         $authUser = auth()->user();
         $isAdmin = $authUser?->isAdmin() ?? false;
 
-        $navLinks = $isAdmin
+        $navGroups = $isAdmin
             ? [
-                ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard'],
-                ['route' => 'admin.candidates.index', 'active' => 'admin.candidates.*', 'label' => 'Candidates', 'icon' => 'candidates'],
-                ['route' => 'admin.elections.index', 'active' => 'admin.elections.*', 'label' => 'Elections', 'icon' => 'elections'],
-                ['route' => 'admin.positions.index', 'active' => 'admin.positions.*', 'label' => 'Positions', 'icon' => 'positions'],
-                ['route' => 'admin.political-parties.index', 'active' => 'admin.political-parties.*', 'label' => 'Political Parties', 'icon' => 'parties'],
-                ['route' => 'admin.users.index', 'active' => 'admin.users.*', 'label' => 'Users', 'icon' => 'users'],
-                ['route' => 'admin.registrations.index', 'active' => 'admin.registrations.*', 'label' => 'Registration Approvals', 'icon' => 'approvals'],
-                ['route' => 'admin.deletion-requests.index', 'active' => 'admin.deletion-requests.*', 'label' => 'Deletion Requests', 'icon' => 'deletions'],
-                ['route' => 'admin.activity-logs.index', 'active' => 'admin.activity-logs.*', 'label' => 'Activity Logs', 'icon' => 'logs'],
-                ['route' => 'admin.settings.edit', 'active' => 'admin.settings.*', 'label' => 'Settings', 'icon' => 'settings'],
+                [
+                    'label' => 'Overview',
+                    'links' => [
+                        ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard'],
+                    ],
+                ],
+                [
+                    'label' => 'Election Management',
+                    'links' => [
+                        ['route' => 'admin.candidates.index', 'active' => 'admin.candidates.*', 'label' => 'Candidates', 'icon' => 'candidates'],
+                        ['route' => 'admin.elections.index', 'active' => 'admin.elections.*', 'label' => 'Elections', 'icon' => 'elections'],
+                        ['route' => 'admin.positions.index', 'active' => 'admin.positions.*', 'label' => 'Positions', 'icon' => 'positions'],
+                        ['route' => 'admin.political-parties.index', 'active' => 'admin.political-parties.*', 'label' => 'Political Parties', 'icon' => 'parties'],
+                    ],
+                ],
+                [
+                    'label' => 'Access & Requests',
+                    'links' => [
+                        ['route' => 'admin.users.index', 'active' => 'admin.users.*', 'label' => 'Users', 'icon' => 'users'],
+                        ['route' => 'admin.registrations.index', 'active' => 'admin.registrations.*', 'label' => 'Registration Approvals', 'icon' => 'approvals'],
+                        ['route' => 'admin.deletion-requests.index', 'active' => 'admin.deletion-requests.*', 'label' => 'Deletion Requests', 'icon' => 'deletions'],
+                    ],
+                ],
+                [
+                    'label' => 'System',
+                    'links' => [
+                        ['route' => 'admin.activity-logs.index', 'active' => 'admin.activity-logs.*', 'label' => 'Activity Logs', 'icon' => 'logs'],
+                        ['route' => 'admin.settings.edit', 'active' => 'admin.settings.*', 'label' => 'Settings', 'icon' => 'settings'],
+                        ['route' => 'admin.profile.edit', 'active' => 'admin.profile.*', 'label' => 'My Profile', 'icon' => 'profile'],
+                    ],
+                ],
             ]
             : [
-                ['route' => 'user.dashboard', 'active' => 'user.dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard'],
-                ['route' => 'user.candidates.index', 'active' => ['user.candidates.index', 'user.candidates.show', 'user.candidates.edit'], 'label' => 'My Candidates', 'icon' => 'candidates'],
-                ['route' => 'user.candidates.create', 'active' => 'user.candidates.create', 'label' => 'Encode Candidate', 'icon' => 'encode'],
-                ['route' => 'user.deletion-requests.index', 'active' => 'user.deletion-requests.*', 'label' => 'Deletion Requests', 'icon' => 'deletions'],
-                ['route' => 'user.profile.edit', 'active' => 'user.profile.*', 'label' => 'My Profile', 'icon' => 'profile'],
+                [
+                    'label' => 'Overview',
+                    'links' => [
+                        ['route' => 'user.dashboard', 'active' => 'user.dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard'],
+                    ],
+                ],
+                [
+                    'label' => 'Candidate Management',
+                    'links' => [
+                        ['route' => 'user.candidates.index', 'active' => ['user.candidates.index', 'user.candidates.show', 'user.candidates.edit'], 'label' => 'My Candidates', 'icon' => 'candidates'],
+                        ['route' => 'user.candidates.create', 'active' => 'user.candidates.create', 'label' => 'Encode Candidate', 'icon' => 'encode'],
+                    ],
+                ],
+                [
+                    'label' => 'Requests',
+                    'links' => [
+                        ['route' => 'user.deletion-requests.index', 'active' => 'user.deletion-requests.*', 'label' => 'Deletion Requests', 'icon' => 'deletions'],
+                    ],
+                ],
+                [
+                    'label' => 'Account',
+                    'links' => [
+                        ['route' => 'user.profile.edit', 'active' => 'user.profile.*', 'label' => 'My Profile', 'icon' => 'profile'],
+                    ],
+                ],
             ];
     @endphp
 
@@ -56,9 +98,9 @@
 
             <div data-sidebar-header class="px-5 lg:px-3 py-4 border-b border-white/10 flex items-center justify-between lg:justify-center">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0" title="Election Registry">
-                    <div class="w-9 h-9 rounded-lg bg-sun-500 text-civic-950 flex items-center justify-center font-bold text-sm shrink-0">
-                        PH
-                    </div>
+                    <img src="{{ asset('images/election-system-logo.png') }}"
+                         alt="Election Management System logo"
+                         class="w-9 h-9 rounded-full object-cover shrink-0">
                     <div data-sidebar-text class="lg:hidden min-w-0">
                         <div class="font-semibold text-white text-sm leading-tight truncate">Election Registry</div>
                         <div class="text-[11px] text-slate-300 truncate">{{ $isAdmin ? 'Admin Portal' : 'Encoder Portal' }}</div>
@@ -69,29 +111,33 @@
                 </button>
             </div>
 
-            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
-                <div data-sidebar-text class="lg:hidden px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    {{ $isAdmin ? 'Administration' : 'Candidate Encoding' }}
-                </div>
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-sm">
+                @foreach ($navGroups as $group)
+                    <div class="space-y-1">
+                        <div data-sidebar-text class="lg:hidden px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                            {{ $group['label'] }}
+                        </div>
 
-                @foreach ($navLinks as $link)
-                    @php $isActive = request()->routeIs($link['active']); @endphp
-                    <a href="{{ route($link['route']) }}"
-                       data-sidebar-link
-                       title="{{ $link['label'] }}"
-                       aria-label="{{ $link['label'] }}"
-                       class="flex items-center gap-3 px-3 lg:px-0 lg:justify-center py-2.5 rounded-lg font-medium transition {{ $isActive ? 'bg-civic-700 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                        <x-sidebar-icon :name="$link['icon']" />
-                        <span data-sidebar-text class="lg:hidden truncate">{{ $link['label'] }}</span>
-                    </a>
+                        @foreach ($group['links'] as $link)
+                            @php $isActive = request()->routeIs($link['active']); @endphp
+                            <a href="{{ route($link['route']) }}"
+                               data-sidebar-link
+                               title="{{ $link['label'] }}"
+                               aria-label="{{ $link['label'] }}"
+                               class="flex items-center gap-3 px-3 lg:px-0 lg:justify-center py-2.5 rounded-lg font-medium transition {{ $isActive ? 'bg-civic-700 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                                <x-sidebar-icon :name="$link['icon']" />
+                                <span data-sidebar-text class="lg:hidden truncate">{{ $link['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
                 @endforeach
             </nav>
 
             <div class="p-3 border-t border-white/10 bg-civic-900/60">
                 <div data-sidebar-user class="flex items-center gap-3 lg:justify-center" title="{{ $authUser->name }} ({{ $authUser->role->label() }})">
-                    <div class="w-9 h-9 rounded-full bg-civic-700 text-white flex items-center justify-center font-semibold text-xs shrink-0">
-                        {{ strtoupper(substr($authUser->name, 0, 2)) }}
-                    </div>
+                    <img src="{{ route($isAdmin ? 'admin.profile.photo' : 'user.profile.photo') }}"
+                         alt="{{ $authUser->name }}"
+                         class="w-9 h-9 rounded-full object-cover shrink-0">
                     <div data-sidebar-text class="lg:hidden min-w-0 flex-1">
                         <div class="text-sm font-medium text-white truncate">{{ $authUser->name }}</div>
                         <div class="text-xs text-slate-300 truncate">{{ $authUser->role->label() }}</div>

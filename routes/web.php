@@ -14,10 +14,10 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CandidatePhotoController;
 use App\Http\Controllers\GeographyController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\User\CandidateController as UserCandidateController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\DeletionRequestController as UserDeletionRequestController;
-use App\Http\Controllers\User\ProfileController as UserProfileController;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -75,8 +75,9 @@ Route::middleware(['auth', 'approved'])->group(function (): void {
             Route::get('/deletion-requests', [UserDeletionRequestController::class, 'index'])
                 ->name('deletion-requests.index');
 
-            Route::get('/profile', [UserProfileController::class, 'edit'])->name('profile.edit');
-            Route::put('/profile', [UserProfileController::class, 'update'])->name('profile.update');
+            Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+            Route::get('/profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
         });
 
     Route::prefix('admin')
@@ -84,6 +85,9 @@ Route::middleware(['auth', 'approved'])->group(function (): void {
         ->middleware('role:admin')
         ->group(function (): void {
             Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+            Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+            Route::get('/profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
 
             Route::resource('candidates', AdminCandidateController::class)->except(['show']);
             Route::get('/candidates/{candidate}', [AdminCandidateController::class, 'show'])

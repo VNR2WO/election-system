@@ -5,8 +5,12 @@ namespace App\Services;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class AuthService
 {
@@ -149,28 +153,68 @@ class AuthService
      *
      * @param  array{name: string, email: string, password?: ?string}  $validated
      */
-    public function updateProfile(User $user, array $validated): User
-    {
-        return DB::transaction(function () use ($user, $validated): User {
-            $user->fill([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-            ]);
+    public function updateProfile(
+        User $user,
+        array $validated,
+        ?UploadedFile $photo = null,
+        bool $removePhoto = false,
+    ): User {
+        $oldPhotoPath = $user->photo;
+        $newPhotoPath = null;
 
-            if (! empty($validated['password'])) {
-                $user->password = Hash::make($validated['password']);
+        if ($photo !== null) {
+            $newPhotoPath = $photo->store('users', 'local');
+
+            if ($newPhotoPath === false) {
+                throw new RuntimeException('Unable to store the profile photo.');
+            }
+        }
+
+        try {
+            $updated = DB::transaction(function () use (
+                $user,
+                $validated,
+                $newPhotoPath,
+                $removePhoto,
+            ): User {
+                $user->fill([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                ]);
+
+                if (! empty($validated['password'])) {
+                    $user->password = Hash::make($validated['password']);
+                }
+
+                if ($newPhotoPath !== null) {
+                    $user->photo = $newPhotoPath;
+                } elseif ($removePhoto) {
+                    $user->photo = null;
+                }
+
+                $user->save();
+
+                $this->activityLogger->log(
+                    'user.profile_updated',
+                    "User {$user->name} updated their profile information.",
+                    $user,
+                    $user,
+                );
+
+                return $user;
+            });
+
+            if ($oldPhotoPath !== null && ($newPhotoPath !== null || $removePhoto)) {
+                Storage::disk('local')->delete($oldPhotoPath);
             }
 
-            $user->save();
+            return $updated;
+        } catch (Throwable $exception) {
+            if ($newPhotoPath !== null) {
+                Storage::disk('local')->delete($newPhotoPath);
+            }
 
-            $this->activityLogger->log(
-                'user.profile_updated',
-                "User {$user->name} updated their profile information.",
-                $user,
-                $user,
-            );
-
-            return $user;
-        });
+            throw $exception;
+        }
     }
 }

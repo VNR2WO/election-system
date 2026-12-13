@@ -36,7 +36,10 @@ test('administrator pages render without lazy loading or template errors', funct
         ->assertSee('Total Candidates')
         ->assertSee('data-collapsed="true"', false)
         ->assertSee('data-sidebar-collapse', false)
-        ->assertSee('lg:w-20', false);
+        ->assertSee('lg:w-20', false)
+        ->assertSee('Election Management')
+        ->assertSee('Access & Requests')
+        ->assertSee('System');
     $this->actingAs($admin)->get(route('admin.candidates.index'))->assertOk()->assertSee('Jose');
     $this->actingAs($admin)->get(route('admin.candidates.create'))
         ->assertOk()
@@ -76,7 +79,10 @@ test('regular user pages render without lazy loading or template errors', functi
         ->assertOk()
         ->assertSee('Andres')
         ->assertSee('data-collapsed="true"', false)
-        ->assertSee('data-sidebar-collapse', false);
+        ->assertSee('data-sidebar-collapse', false)
+        ->assertSee('Candidate Management')
+        ->assertSee('Requests')
+        ->assertSee('Account');
     $this->actingAs($encoder)->get(route('user.candidates.index'))->assertOk()->assertSee('Andres');
     $this->actingAs($encoder)->get(route('user.candidates.create'))
         ->assertOk()
